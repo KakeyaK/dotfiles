@@ -83,7 +83,7 @@ alias ag="antigravity"
 # =============================================================================
 export EDITOR="nvim"
 export BAT_THEME="Dracula"
-export EZA_CONFIG_DIR="/Users/kim/.config/eza"
+export EZA_CONFIG_DIR="$HOME/.config/eza"
 
 # =============================================================================
 # Terminal Multiplexer
@@ -102,12 +102,15 @@ if [[ "$TERM_PROGRAM" != "vscode" && "$TERM_PROGRAM" != "zed" ]]; then
 fi
 
 # Added by Antigravity
-export PATH="/Users/kim/.antigravity/antigravity/bin:$PATH"
+export PATH="$HOME/.antigravity/antigravity/bin:$PATH"
 
 # =============================================================================
 # STARSHIP PROMPT (Must be at the end)
 # =============================================================================
 eval "$(starship init zsh)"
-export PATH="/opt/homebrew/opt/openjdk/bin:$PATH"
-export PATH="/Users/kim/.local/bin:$PATH"
-flag-colorscript
+# export PATH="/opt/homebrew/opt/openjdk/bin:$PATH"  # disabled: overrode JAVA_HOME switching
+export PATH="$HOME/.local/bin:$PATH"
+
+# Java version switching (macOS /usr/bin/java follows JAVA_HOME)
+alias java8='export JAVA_HOME=$(/usr/libexec/java_home -v 1.8)'
+alias java27='export JAVA_HOME=$(/usr/libexec/java_home -v 27)'

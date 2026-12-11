@@ -1,0 +1,81 @@
+{{ if and (eq .chezmoi.os "darwin") .macosDefaults -}}
+#!/bin/bash
+# macOS settings. Re-runs whenever this file or the exported shortcuts change.
+# symbolichotkeys hash: {{ include ".macos/symbolichotkeys.plist" | sha256sum }}
+#
+# To capture a new setting: change it in System Settings, then find the key with
+#   defaults read > /tmp/before; <change it>; defaults read > /tmp/after; diff /tmp/before /tmp/after
+# and add a `defaults write` line below.
+set -uo pipefail
+
+# Close System Settings so it doesn't overwrite what we write
+osascript -e 'tell application "System Settings" to quit' 2>/dev/null || true
+
+# ── Appearance ────────────────────────────────────────────────────────────────
+defaults write -g AppleInterfaceStyle -string Dark
+defaults write -g _HIHideMenuBar -bool true                  # auto-hide menu bar
+defaults write -g AppleMenuBarVisibleInFullscreen -bool false
+
+# ── Keyboard ──────────────────────────────────────────────────────────────────
+defaults write -g KeyRepeat -int 5
+defaults write -g InitialKeyRepeat -int 30
+defaults write -g ApplePressAndHoldEnabled -bool false       # key repeat instead of accent popup
+defaults write com.apple.HIToolbox AppleFnUsageType -int 0   # 🌐 key does nothing
+
+# ── Windows & Spaces ──────────────────────────────────────────────────────────
+defaults write -g NSWindowShouldDragOnGesture -bool true     # ctrl+cmd drag anywhere moves window
+defaults write com.apple.spaces spans-displays -bool false   # separate Spaces per display
+defaults write com.apple.WindowManager EnableStandardClickToShowDesktop -bool false
+defaults write com.apple.WindowManager EnableTilingByEdgeDrag -bool false
+defaults write com.apple.WindowManager EnableTiledWindowMargins -bool false
+
+# ── Dock & Mission Control ────────────────────────────────────────────────────
+defaults write com.apple.dock autohide -bool true
+defaults write com.apple.dock autohide-delay -float 0
+defaults write com.apple.dock show-recents -bool false
+defaults write com.apple.dock mru-spaces -bool false         # don't reorder Spaces by use
+defaults write com.apple.dock expose-group-apps -bool true   # group windows by app (needed by AeroSpace)
+# Hot corners: top-left Mission Control, bottom-left Launchpad, others off
+defaults write com.apple.dock wvous-tl-corner -int 2;  defaults write com.apple.dock wvous-tl-modifier -int 0
+defaults write com.apple.dock wvous-tr-corner -int 1;  defaults write com.apple.dock wvous-tr-modifier -int 0
+defaults write com.apple.dock wvous-bl-corner -int 11; defaults write com.apple.dock wvous-bl-modifier -int 0
+defaults write com.apple.dock wvous-br-corner -int 1;  defaults write com.apple.dock wvous-br-modifier -int 0
+
+# ── Finder & Desktop ──────────────────────────────────────────────────────────
+defaults write com.apple.finder FXPreferredViewStyle -string Nlsv   # list view
+defaults write com.apple.finder NewWindowTarget -string PfAF        # new windows open Recents
+defaults write com.apple.finder CreateDesktop -bool false           # no desktop icons
+defaults write com.apple.finder ShowExternalHardDrivesOnDesktop -bool true
+defaults write com.apple.finder ShowHardDrivesOnDesktop -bool false
+defaults write com.apple.finder ShowRemovableMediaOnDesktop -bool true
+
+# ── Trackpad & mouse ──────────────────────────────────────────────────────────
+defaults write com.apple.AppleMultitouchTrackpad Clicking -bool true          # tap to click
+defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad Clicking -bool true
+defaults -currentHost write -g com.apple.mouse.tapBehavior -int 1
+defaults write com.apple.AppleMultitouchTrackpad TrackpadRightClick -bool true
+defaults write com.apple.AppleMultitouchTrackpad TrackpadThreeFingerDrag -bool false
+defaults write -g com.apple.mouse.scaling -float 1
+
+# ── System keyboard shortcuts (System Settings › Keyboard › Shortcuts) ────────
+defaults import com.apple.symbolichotkeys {{ joinPath .chezmoi.sourceDir ".macos/symbolichotkeys.plist" | quote }}
+/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u 2>/dev/null || true
+
+# ── App preferences ───────────────────────────────────────────────────────────
+# Homerow: click mode ⇧⌘Space, scroll mode ⌥⇧M, launch at login, dark theme
+defaults write com.superultra.Homerow KeyboardShortcuts_clickMode -string '{"carbonKeyCode":49,"carbonModifiers":768,"mouseButtonNumbers":[],"modifierKeyCodes":[]}'
+defaults write com.superultra.Homerow KeyboardShortcuts_scrollMode -string '{"carbonKeyCode":46,"carbonModifiers":2560,"mouseButtonNumbers":[],"modifierKeyCodes":[]}'
+defaults write com.superultra.Homerow KeyboardShortcuts_searchMode -string '{"carbonKeyCode":-1,"carbonModifiers":0,"mouseButtonNumbers":[],"modifierKeyCodes":[]}'
+defaults write com.superultra.Homerow non-search-shortcut -string '⇧⌘Space'
+defaults write com.superultra.Homerow scroll-shortcut -string '⌥⇧M'
+defaults write com.superultra.Homerow search-shortcut -string ''
+defaults write com.superultra.Homerow launch-at-login -bool true
+defaults write com.superultra.Homerow theme-id -string dark
+defaults write com.superultra.Homerow auto-activate-mission-control -bool false
+defaults write com.superultra.Homerow chain-clicks -bool false
+defaults write com.superultra.Homerow is-auto-click-enabled -bool false
+
+# ── Apply ─────────────────────────────────────────────────────────────────────
+killall Dock Finder SystemUIServer cfprefsd 2>/dev/null || true
+echo "macOS settings applied. Some (keyboard, trackpad) need a logout to take full effect."
+{{ end -}}

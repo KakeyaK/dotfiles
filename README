@@ -1,22 +1,87 @@
 # dotfiles
 
-Adding new item to dotfiles repo: 
-```
-chezmoi add <path>
+Managed with [chezmoi](https://chezmoi.io). Secrets (SSH keys) come from Bitwarden.
+
+## New Mac
+
+```sh
+xcode-select --install
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+eval "$(/opt/homebrew/bin/brew shellenv)"
+brew install chezmoi bitwarden-cli
+bw login
+chezmoi init --apply KakeyaK
 ```
 
-Resyncing items:
-```
-chezmoi re-add
+`chezmoi init` asks once which groups this machine gets (answers saved in
+`~/.config/chezmoi/chezmoi.toml`):
+
+| Prompt             | Controls                                                    |
+|--------------------|-------------------------------------------------------------|
+| `tiling`           | AeroSpace, sketchybar, borders (packages + configs)         |
+| `dev`              | databases, docker, java, php, go, latex, TeamViewer         |
+| `personal`         | music, chat, media, games                                   |
+| `vscodeExtensions` | VS Code extensions                                          |
+| `macosDefaults`    | Dock, keyboard, Finder, trackpad, system shortcuts          |
+
+Change an answer later: `chezmoi init --prompt`, then `chezmoi apply`.
+Skip a single file: add it to `.chezmoiignore`, or use `chezmoi apply --interactive`.
+
+What chezmoi runs:
+- `run_onchange_before_install-packages.sh.tmpl`: `brew bundle` with the rendered Brewfile
+  (`dot_config/homebrew/Brewfile.tmpl`), re-run whenever it changes.
+- `run_onchange_after_macos-defaults.sh.tmpl`: `defaults write` settings, re-run on change.
+- `run_onchange_after_bat-cache.sh.tmpl`: rebuilds bat's theme cache.
+- `run_onchange_after_claude-notifier.sh.tmpl`: builds `~/Applications/Claude Notifier.app`, a copy of
+  terminal-notifier with Claude's icon, which `~/.claude/notify-hook.sh` uses for muted notifications.
+
+Manual steps after the first apply:
+- Grant Accessibility / Screen Recording to AeroSpace, Karabiner, sketchybar, Homerow.
+- Raycast: Settings › Advanced › Import, pick `~/.config/raycast/backup.rayconfig`.
+- Vorssaint: import `~/.config/vorssaint/Vorssaint Settings.plist` from its settings.
+- Allow notifications for "Claude Code" (the Claude Notifier app): run
+  `~/Applications/Claude\ Notifier.app/Contents/MacOS/terminal-notifier -message test` and click Allow.
+- Sign in to apps, Tailscale, Syncthing; Shortcuts.app syncs through iCloud.
+
+## Day to day
+
+```sh
+chezmoi add <path>          # track a new file
+chezmoi re-add              # pull edits made in ~ back into the repo
+chezmoi edit <target>       # edit the source, then `chezmoi apply`
+chezmoi diff                # see what apply would change
 ```
 
-For Homebrew dump file, run 
-```
-cd ~/.config/Homebrew/
-brew bundle dump
+### Homebrew
+
+The Brewfile is a template, so don't `brew bundle dump` over it. To see what's
+installed but not tracked (or the reverse):
+
+```sh
+brew bundle dump --file=/tmp/Brewfile.now --force
+diff <(grep -E '^(brew|cask|tap|vscode)' /tmp/Brewfile.now | sort) \
+     <(grep -E '^(brew|cask|tap|vscode)' ~/.config/homebrew/Brewfile | sort)
 ```
 
-For applying dotfile config on computer: 
+Then add the missing lines to the right group with `chezmoi edit ~/.config/homebrew/Brewfile`.
+
+### macOS settings
+
+Capture a setting you changed by hand:
+
+```sh
+defaults read > /tmp/before   # change the setting in System Settings
+defaults read > /tmp/after; diff /tmp/before /tmp/after
 ```
-chezmoi apply
+
+Add the matching `defaults write` line to `run_onchange_after_macos-defaults.sh.tmpl`.
+System keyboard shortcuts are exported to `.macos/symbolichotkeys.plist`:
+
+```sh
+defaults export com.apple.symbolichotkeys - | plutil -convert xml1 -o .macos/symbolichotkeys.plist -
 ```
+
+### Raycast
+
+Raycast › Settings › Advanced › Export, save over `~/.config/raycast/backup.rayconfig`,
+then `chezmoi re-add ~/.config/raycast/backup.rayconfig`.

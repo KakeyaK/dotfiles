@@ -14,7 +14,14 @@ VOL=$(osascript -e 'set s to get volume settings' -e '(output muted of s as text
 if [ "${VOL%%,*}" = "true" ] || [ "${VOL#*,}" = "0" ]; then
   MSG=$(printf '%s' "$INPUT" | /usr/bin/jq -r '.message // empty' 2>/dev/null)
   [ -z "$MSG" ] && MSG="$FALLBACK"
-  osascript -e 'on run argv
+  # A copy of terminal-notifier.app re-bundled with Claude's icon: macOS takes a notification's
+  # icon from the sending app's bundle, so a custom bundle is the only way to change it.
+  TN="$HOME/Applications/Claude Notifier.app/Contents/MacOS/terminal-notifier"
+  if [ -x "$TN" ] && "$TN" -title "Claude Code" -message "$MSG" >/dev/null 2>&1; then
+    :
+  else
+    osascript -e 'on run argv
 display notification (item 1 of argv) with title "Claude Code"
 end run' -- "$MSG" >/dev/null 2>&1 &
+  fi
 fi

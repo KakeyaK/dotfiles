@@ -1,0 +1,34 @@
+{{ if eq .chezmoi.os "darwin" -}}
+#!/bin/bash
+# Builds ~/Applications/Claude Notifier.app, used by ~/.claude/notify-hook.sh.
+# macOS takes a notification's icon from the sending app's bundle, so this is a copy of
+# terminal-notifier.app carrying Claude's icon and its own bundle id.
+# Re-runs whenever this script changes.
+set -euo pipefail
+
+BREW=/opt/homebrew/bin/brew
+CLAUDE_ICON=/Applications/Claude.app/Contents/Resources/electron.icns
+APP="$HOME/Applications/Claude Notifier.app"
+BUNDLE_ID=fr.julienxx.oss.terminal-notifier.claude-notifier
+
+SRC="$("$BREW" --prefix terminal-notifier 2>/dev/null)/terminal-notifier.app"
+if [ ! -d "$SRC" ] || [ ! -f "$CLAUDE_ICON" ]; then
+  echo "claude-notifier: terminal-notifier or Claude.app missing, skipping" >&2
+  exit 0
+fi
+
+mkdir -p "$HOME/Applications"
+rm -rf "$APP"
+cp -R "$SRC" "$APP"
+rm -f "$APP/Contents/Resources/Terminal.icns"
+cp "$CLAUDE_ICON" "$APP/Contents/Resources/Claude.icns"
+
+PLIST="$APP/Contents/Info.plist"
+plutil -replace CFBundleIconFile -string Claude "$PLIST"
+plutil -replace CFBundleIdentifier -string "$BUNDLE_ID" "$PLIST"
+plutil -replace CFBundleName -string "Claude Code" "$PLIST"
+plutil -replace CFBundleDisplayName -string "Claude Code" "$PLIST"
+
+codesign --force --deep --sign - "$APP" 2>/dev/null
+/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$APP"
+{{ end -}}

@@ -25,7 +25,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash /Users/kim/.claude/notify-hook.sh 'Claude needs your input'"
+            "command": "bash ~/.claude/notify-hook.sh 'Claude needs your input'"
           }
         ]
       }
@@ -35,7 +35,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash /Users/kim/.claude/notify-hook.sh 'Claude finished'"
+            "command": "bash ~/.claude/notify-hook.sh 'Claude finished'"
           }
         ]
       }
@@ -46,7 +46,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/usr/bin/python3 /Users/kim/.claude/hooks/protect-daily-notes.py"
+            "command": "/usr/bin/python3 ~/.claude/hooks/protect-daily-notes.py"
           }
         ]
       },
@@ -63,7 +63,7 @@
   },
   "statusLine": {
     "type": "command",
-    "command": "bash /Users/kim/.claude/statusline-command.sh"
+    "command": "bash ~/.claude/statusline-command.sh"
   },
   "enabledPlugins": {
     "pyright-lsp@claude-plugins-official": true,

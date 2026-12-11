@@ -1,4 +1,14 @@
 .DS_Store
+README
 .config/karabiner/automatic_backups/
 .config/sketchybar/items/ical/events.txt
 .config/sketchybar/.git
+
+{{- if not .tiling }}
+.config/aerospace
+.config/sketchybar
+.config/borders
+{{- end }}
+
+# Zed: kept in the repo for later but not installed. Delete this line (and add cask "zed" to the Brewfile) to bring it back.
+.config/zed
