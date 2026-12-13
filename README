@@ -10,7 +10,7 @@ xcode-select --install
 eval "$(/opt/homebrew/bin/brew shellenv)"
 brew install chezmoi bitwarden-cli
 bw login
-chezmoi init --apply --branch chezmoi KakeyaK   # this setup lives on the chezmoi branch, not main
+chezmoi init --apply KakeyaK
 ```
 
 `chezmoi init` asks once which groups this machine gets (answers saved in
@@ -85,3 +85,9 @@ defaults export com.apple.symbolichotkeys - | plutil -convert xml1 -o .macos/sym
 
 Raycast › Settings › Advanced › Export, save over `~/.config/raycast/backup.rayconfig`,
 then `chezmoi re-add ~/.config/raycast/backup.rayconfig`.
+
+## Archive
+
+The old GNU Stow setup (Linux sway machines + early Mac config) is kept as tags:
+`archive/stow-main`, `archive/zen`, `archive/surface7pro`. Browse one with
+`git checkout archive/zen` (then `git checkout main` to come back).
