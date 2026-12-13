@@ -20,7 +20,8 @@ chezmoi init --apply KakeyaK
 |--------------------|-------------------------------------------------------------|
 | `tiling`           | AeroSpace, sketchybar, borders (packages + configs)         |
 | `dev`              | databases, docker, java, php, go, latex, TeamViewer         |
-| `personal`         | music, chat, media, games                                   |
+| `personal`         | social, music, media (Discord, Telegram, Spotify, Stremio, Anki, OBS) |
+| `gaming`           | Minecraft (needs Rosetta)                                   |
 | `vscodeExtensions` | VS Code extensions                                          |
 | `macosDefaults`    | Dock, keyboard, Finder, trackpad, system shortcuts          |
 

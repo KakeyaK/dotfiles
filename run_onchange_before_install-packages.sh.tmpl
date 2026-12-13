@@ -12,7 +12,13 @@ if ! command -v brew >/dev/null 2>&1; then
   fi
 fi
 
-brew bundle --file=- <<'BREWFILE'
+# A failed package (network hiccup, cask disabled by Homebrew) shouldn't stop chezmoi
+# from applying the dotfiles and macOS settings, so warn instead of exiting.
+if ! brew bundle --file=- <<'BREWFILE'
 {{ includeTemplate "dot_config/homebrew/Brewfile.tmpl" . }}
 BREWFILE
+then
+  echo "WARNING: some Homebrew packages failed (see above). Retry with:" >&2
+  echo "  brew bundle --file=~/.config/homebrew/Brewfile" >&2
+fi
 {{ end -}}

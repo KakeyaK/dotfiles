@@ -103,15 +103,18 @@ npm "pnpm"
 {{- end }}
 {{- if .personal }}
 
-# ── Personal ──────────────────────────────────────────────────────────────────
+# ── Personal: social, music, media ────────────────────────────────────────────
 cask "anki"
 cask "discord"
-cask "galaxybudsclient"
-cask "minecraft"
 cask "obs"
 cask "spotify"
 cask "stremio"
 cask "telegram"
+{{- end }}
+{{- if dig "gaming" false . }}
+
+# ── Gaming ────────────────────────────────────────────────────────────────────
+cask "minecraft"  # Intel-only: needs Rosetta (softwareupdate --install-rosetta --agree-to-license)
 {{- end }}
 {{- if .vscodeExtensions }}
 

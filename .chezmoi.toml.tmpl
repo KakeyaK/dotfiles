@@ -2,7 +2,8 @@
      To change an answer later, edit that file or run `chezmoi init --prompt`. */ -}}
 {{- $tiling := promptBoolOnce . "tiling" "Install the tiling setup (AeroSpace, sketchybar, borders)" true -}}
 {{- $dev := promptBoolOnce . "dev" "Install dev tooling (databases, docker, java, php, go, latex, TeamViewer)" true -}}
-{{- $personal := promptBoolOnce . "personal" "Install personal apps (music, chat, media, games)" true -}}
+{{- $personal := promptBoolOnce . "personal" "Install personal apps (social, music, media)" true -}}
+{{- $gaming := promptBoolOnce . "gaming" "Install gaming apps (Minecraft)" true -}}
 {{- $vscodeExtensions := promptBoolOnce . "vscodeExtensions" "Install VS Code extensions" true -}}
 {{- $macosDefaults := promptBoolOnce . "macosDefaults" "Apply macOS settings (Dock, keyboard, Finder, trackpad, shortcuts)" true -}}
 
@@ -10,6 +11,7 @@
     tiling = {{ $tiling }}
     dev = {{ $dev }}
     personal = {{ $personal }}
+    gaming = {{ $gaming }}
     vscodeExtensions = {{ $vscodeExtensions }}
     macosDefaults = {{ $macosDefaults }}
 
