@@ -10,7 +10,7 @@ xcode-select --install
 eval "$(/opt/homebrew/bin/brew shellenv)"
 brew install chezmoi bitwarden-cli
 bw login
-chezmoi init --apply KakeyaK
+chezmoi init --apply --branch chezmoi KakeyaK   # this setup lives on the chezmoi branch, not main
 ```
 
 `chezmoi init` asks once which groups this machine gets (answers saved in
