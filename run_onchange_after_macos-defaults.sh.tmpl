@@ -29,12 +29,18 @@ defaults write com.apple.WindowManager EnableStandardClickToShowDesktop -bool fa
 defaults write com.apple.WindowManager EnableTilingByEdgeDrag -bool false
 defaults write com.apple.WindowManager EnableTiledWindowMargins -bool false
 
+# ── Desktop widgets ───────────────────────────────────────────────────────────
+defaults write com.apple.WindowManager StandardHideWidgets -bool true     # don't show widgets on the desktop
+defaults write com.apple.WindowManager StageManagerHideWidgets -bool true # ...or in Stage Manager
+
 # ── Dock & Mission Control ────────────────────────────────────────────────────
 defaults write com.apple.dock autohide -bool true
 defaults write com.apple.dock autohide-delay -float 0
 defaults write com.apple.dock show-recents -bool false
 defaults write com.apple.dock mru-spaces -bool false         # don't reorder Spaces by use
 defaults write com.apple.dock expose-group-apps -bool true   # group windows by app (needed by AeroSpace)
+defaults write com.apple.dock persistent-apps -array         # no pinned apps
+defaults write com.apple.dock persistent-others -array       # no pinned folders/stacks (Downloads etc.)
 # Hot corners: top-left Mission Control, bottom-left Launchpad, others off
 defaults write com.apple.dock wvous-tl-corner -int 2;  defaults write com.apple.dock wvous-tl-modifier -int 0
 defaults write com.apple.dock wvous-tr-corner -int 1;  defaults write com.apple.dock wvous-tr-modifier -int 0
