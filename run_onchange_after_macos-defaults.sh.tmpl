@@ -72,7 +72,10 @@ defaults import com.apple.symbolichotkeys {{ joinPath .chezmoi.sourceDir ".macos
 # @=⌘ ~=⌥ ^=⌃ $=⇧, so these become ⌃⌥⇧⌘ + key.
 defaults write -g NSUserKeyEquivalents -dict-add "Minimize" '@~^$m' "Minimize All" '@~^$m' "Email Link" '@~^$i'
 defaults write com.mitchellh.ghostty NSUserKeyEquivalents -dict-add "Hide Ghostty" '@~^$h'
-defaults write com.apple.universalaccess com.apple.custommenu.apps -array NSGlobalDomain com.mitchellh.ghostty
+# List them in System Settings › App Shortcuts. Needs Full Disk Access for the terminal;
+# without it the shortcuts above still work, they just aren't listed there.
+defaults write com.apple.universalaccess com.apple.custommenu.apps -array NSGlobalDomain com.mitchellh.ghostty 2>/dev/null \
+  || echo "Note: grant your terminal Full Disk Access to list the app shortcuts in System Settings." >&2
 
 # ── App preferences ───────────────────────────────────────────────────────────
 # Homerow: click mode ⇧⌘Space, scroll mode ⌥⇧M, launch at login, dark theme
