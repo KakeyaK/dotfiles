@@ -1,7 +1,10 @@
 Include ~/.colima/ssh_config
 
 Host github.com
-    IdentityFile ~/.ssh/github_key
+    IdentityFile ~/.ssh/id_ed25519
+    IdentitiesOnly yes
+    AddKeysToAgent yes
+    UseKeychain yes
 
 Host gitlab.com
-    IdentityFile ~/.ssh/github_key
+    IdentityFile ~/.ssh/id_ed25519

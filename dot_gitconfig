@@ -9,3 +9,5 @@ email = kimkakeya@gmail.com
 	fpush = push --force-with-lease --force-if-includes
 [pull]
 	ff = only
+[url "git@github.com:"]
+	pushInsteadOf = https://github.com/
