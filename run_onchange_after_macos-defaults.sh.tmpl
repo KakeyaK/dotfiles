@@ -91,7 +91,71 @@ defaults write com.superultra.Homerow auto-activate-mission-control -bool false
 defaults write com.superultra.Homerow chain-clicks -bool false
 defaults write com.superultra.Homerow is-auto-click-enabled -bool false
 
+# FluidVoice: quit it first so it doesn't write its in-memory settings back over these.
+# Shortcuts are JSON stored as Data (modifierFlagsRawValue 655394 = ⌃⌥⌘, 524320 = ⌥;
+# keyCode 17 = T, 15 = R). The custom vocabulary is synced as a file in
+# ~/Library/Application Support/FluidVoice/.
+fluidvoice_was_running=false
+pgrep -qx FluidVoice && fluidvoice_was_running=true
+osascript -e 'tell application id "com.FluidApp.app" to quit' 2>/dev/null || true
+fv() { defaults write com.FluidApp.app "$@"; }
+fv_json() { fv "$1" -data "$(printf '%s' "$2" | xxd -p | tr -d '\n')"; }
+fv_json PrimaryDictationShortcuts '[{"modifierFlagsRawValue":655394,"keyCode":17,"kind":"keyboard"}]'   # ⌃⌥⌘T
+fv_json HotkeyShortcutKey         '{"modifierFlagsRawValue":655394,"keyCode":17,"kind":"keyboard"}'
+fv_json RewriteModeHotkeyShortcut '{"kind":"keyboard","modifierFlagsRawValue":655394,"keyCode":15}'     # ⌃⌥⌘R (disabled)
+fv_json DictationPromptConfigurations '{"__privateAI__":{"modelName":"fluid-1.1-splash","providerID":"fluid-1","shortcut":{"kind":"keyboard","modifierFlagsRawValue":524320,"keyCode":17}}}'
+fv_json CustomDictionaryEntries '[{"triggers":["clode","клауч","cloud"],"id":"6E17A35D-F61C-41FE-9C57-6907839CBF8F","replacement":"Claude"}]'
+fv_json CleanupModes '[{"apps":[],"level":"balanced","kind":"work","style":"formal","websites":["app.slack.com","teams.microsoft.com","chat.google.com","linear.app","notion.so","docs.google.com","github.com","atlassian.net","app.asana.com"],"id":"work","name":"Work"},{"apps":[{"name":"Messages","bundleID":"com.apple.mobilesms"},{"name":"Telegram","bundleID":"ru.keepcoder.telegram"},{"name":"Discord","bundleID":"com.hnc.discord"}],"level":"balanced","kind":"personal","style":"casual","websites":["web.whatsapp.com","messenger.com","web.telegram.org","discord.com"],"id":"personal","name":"Personal"},{"apps":[{"name":"Mail","bundleID":"com.apple.mail"}],"level":"balanced","kind":"email","style":"formal","websites":["mail.google.com","outlook.live.com","outlook.office.com","mail.yahoo.com","mail.proton.me","app.fastmail.com","mail.zoho.com","app.hey.com","mail.superhuman.com","mail.aol.com"],"id":"email","name":"Email"},{"apps":[],"level":"balanced","kind":"everythingElse","style":"formal","websites":[],"id":"everything-else","name":"Everything else"}]'
+# Mark the default cleanup apps/sites as seeded so FluidVoice doesn't re-add them over CleanupModes
+fv CleanupModeSeededApps -array com.apple.mail com.apple.mobilesms com.hnc.discord ru.keepcoder.telegram
+fv CleanupModeSeededWebsites -array app.asana.com app.fastmail.com app.hey.com app.slack.com atlassian.net \
+  chat.google.com discord.com docs.google.com github.com linear.app mail.aol.com mail.google.com mail.proton.me \
+  mail.superhuman.com mail.yahoo.com mail.zoho.com messenger.com notion.so outlook.live.com outlook.office.com \
+  teams.microsoft.com web.telegram.org web.whatsapp.com
+fv HotkeyMode -string automatic
+fv PressAndHoldMode -bool false
+fv HoldSpaceToMute -bool true
+fv PromptModeShortcutEnabled -bool false
+fv PromptModeSelectedPromptID -string __FLUID_1__
+fv RewriteModeShortcutEnabled -bool false
+fv RewriteModeLinkedToGlobal -bool false
+fv RewriteModeSelectedProviderID -string fluid-1
+fv RewriteModeSelectedModel -string fluid-1.1-edit
+fv DictationPromptOff -bool true
+fv SecondaryDictationPromptOff -bool false
+fv SelectedSpeechModel -string fluid-parakeet-pro
+fv OnboardingSelectedLanguageID -string pt
+fv FluidIntelligenceSelectedModelID -string fluid-1.1-splash
+fv SelectedModelByProvider -dict fluid-1 fluid-1.1-splash custom:fluid-1 fluid-1.1-splash
+fv PrivateAIProviderContextTokenLimit -int 4096
+fv ContextAwareCapitalizationEnabled -bool true
+fv CopyTranscriptionToClipboard -bool true
+fv TextInsertionMode -string reliablePaste
+fv SpokenSendEnabled -bool true
+fv SpokenSendPhrase -string "pode enviar"
+fv MicrophoneSelectionMode -string manual
+fv PreferredInputDeviceUID -string BuiltInMicrophoneDevice
+fv AccentColorOption -string Cyan
+fv OverlayMaterial -string clearGlass
+fv OverlayGlassOpacity -float 0.25
+fv OverlayBottomOffset -float 50
+fv ShowInDock -bool false
+fv IntendedDockVisibility -bool false
+fv LaunchAtStartup -bool true
+fv ShowMainWindowAtLoginLaunch -bool false
+fv FluidMeetEnabled -bool false
+fv ShareAnonymousAnalytics -bool false
+fv EnableDebugLogs -bool true
+# One-time migrations already done, so the app doesn't reset the values above
+fv OverlayBottomOffsetMigratedTo50 -bool true
+fv TextInsertionModeMigratedToReliablePasteV1 -bool true
+fv PrivateAIProviderContextDefaultMigratedTo4K -bool true
+fv LegacySecondaryPromptShortcutRetired -bool true
+fv SecondaryPromptShortcutRemoved -bool true
+fv AppOnlyMicrophoneSelectionMigrationVersion -int 4
+
 # ── Apply ─────────────────────────────────────────────────────────────────────
 killall Dock Finder SystemUIServer cfprefsd 2>/dev/null || true
+$fluidvoice_was_running && open -gb com.FluidApp.app
 echo "macOS settings applied. Some (keyboard, trackpad) need a logout to take full effect."
 {{ end -}}
