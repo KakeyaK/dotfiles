@@ -1,6 +1,6 @@
 # dotfiles
 
-Managed with [chezmoi](https://chezmoi.io). Secrets (SSH keys) come from Bitwarden.
+Managed with [chezmoi](https://chezmoi.io). SSH keys are not synced: each machine has its own.
 
 ## New Mac
 
@@ -8,8 +8,7 @@ Managed with [chezmoi](https://chezmoi.io). Secrets (SSH keys) come from Bitward
 xcode-select --install
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 eval "$(/opt/homebrew/bin/brew shellenv)"
-brew install chezmoi bitwarden-cli
-bw login
+brew install chezmoi
 chezmoi init --apply KakeyaK
 ```
 
@@ -42,6 +41,9 @@ Manual steps after the first apply:
 - Vorssaint: import `~/.config/vorssaint/Vorssaint Settings.plist` from its settings.
 - Allow notifications for "Claude Code" (the Claude Notifier app): run
   `~/Applications/Claude\ Notifier.app/Contents/MacOS/terminal-notifier -message test` and click Allow.
+- SSH: make this machine's GitHub key (`~/.ssh/config` points github.com/gitlab.com at it) and add it to GitHub:
+  `ssh-keygen -t ed25519 -f ~/.ssh/github_key -C "$(scutil --get ComputerName)"`, then
+  `gh ssh-key add ~/.ssh/github_key.pub --title "$(scutil --get ComputerName)"`.
 - Sign in to apps, Tailscale, Syncthing; Shortcuts.app syncs through iCloud.
 
 ## Day to day
