@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
 
-source "$CONFIG_DIR/icons.sh"
-
 WIFI_LEVEL=$("$CONFIG_DIR/helpers/wifi/bin/wifi" 2>/dev/null | tr -d '[:space:]')
 
 case "$WIFI_LEVEL" in

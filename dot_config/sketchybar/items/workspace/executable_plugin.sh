@@ -222,9 +222,7 @@ while IFS='|' read -r WS MONITOR_ID IS_VISIBLE; do
 	if [[ ! "$CURRENT_STRING" == *" $WORKSPACE_BRACKET "* ]]; then
 		ARGS+=("--add" "bracket" "$WORKSPACE_BRACKET"
 			"/aerospace\.space\.$WS$/"
-			"/aerospace\.marker\..*\.$WS\..*/"
-			"/aerospace\.spacer\.outer\.$WS$/"
-			"/aerospace\.window\.$WS\..*/")
+			"/aerospace\.spacer\.outer\.$WS$/")
 	fi
 
 	if [ "$WS" = "$FOCUSED_WORKSPACE" ]; then
