@@ -67,6 +67,13 @@ defaults write -g com.apple.mouse.scaling -float 1
 defaults import com.apple.symbolichotkeys {{ joinPath .chezmoi.sourceDir ".macos/symbolichotkeys.plist" | quote }}
 /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u 2>/dev/null || true
 
+# ── App menu shortcuts (System Settings › Keyboard › Keyboard Shortcuts › App Shortcuts) ──
+# Move menu items off keys Zellij needs: "Hide Ghostty" frees ⌘H (focus left), Minimize frees ⌘M.
+# @=⌘ ~=⌥ ^=⌃ $=⇧, so these become ⌃⌥⇧⌘ + key.
+defaults write -g NSUserKeyEquivalents -dict-add "Minimize" '@~^$m' "Minimize All" '@~^$m' "Email Link" '@~^$i'
+defaults write com.mitchellh.ghostty NSUserKeyEquivalents -dict-add "Hide Ghostty" '@~^$h'
+defaults write com.apple.universalaccess com.apple.custommenu.apps -array NSGlobalDomain com.mitchellh.ghostty
+
 # ── App preferences ───────────────────────────────────────────────────────────
 # Homerow: click mode ⇧⌘Space, scroll mode ⌥⇧M, launch at login, dark theme
 defaults write com.superultra.Homerow KeyboardShortcuts_clickMode -string '{"carbonKeyCode":49,"carbonModifiers":768,"mouseButtonNumbers":[],"modifierKeyCodes":[]}'
